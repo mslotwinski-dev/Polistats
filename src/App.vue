@@ -22,9 +22,9 @@ nav {
   padding: 5px;
 }
 
-path,
-g,
-svg {
+.map path,
+.map g,
+.map svg {
   stroke-width: 0.37379283;
   stroke: #ddd;
   stroke-linecap: round;

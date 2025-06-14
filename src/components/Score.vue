@@ -1,13 +1,16 @@
 <template>
-  <div class="score">
-    <div
-      class="bar"
-      :style="{
-        background: color,
-        width: w + 'px',
-      }"
-    />
-    <span class="scorediv" v-html="score + '%'" />
+  <div class="score-container">
+    <div class="score">
+      <div
+        class="bar"
+        :style="{
+          background: color,
+          width: w + 'px',
+        }"
+      />
+      <span class="scorediv" v-html="score + '%'" />
+    </div>
+    <!-- <div class="scorediv" v-html="'(' + mandates + ')'"></div> -->
   </div>
 </template>
 
@@ -19,6 +22,7 @@ export default defineComponent({
     w: Number,
     color: String,
     score: Number,
+    mandates: Number,
   },
 })
 </script>
@@ -48,5 +52,11 @@ export default defineComponent({
   @media (max-width: 800px) {
     font-size: 0.7em;
   }
+}
+
+.score-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 </style>

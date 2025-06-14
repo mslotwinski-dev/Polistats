@@ -47,10 +47,10 @@
         Wyniki ogólnopolskie
       </div>
 
-      <!-- <div v-html="GetCurrentElections().Fix()" /> -->
+      <div v-html="GetCurrentElections().Fix()" v-if="debug" />
       <Party
         :key="party"
-        v-for="[party, score] in GetCurrentElections().scores.sort(
+        v-for="([party, score], index) in GetCurrentElections().scores.sort(
           (a, b) => b[1] - a[1]
         )"
         @click="
@@ -59,18 +59,23 @@
         :party="party"
         :w="(400 * score) / GetCurrentElections().GetMaxScore()"
         :score="score"
+        :mandates="GetMandates()[index]"
       />
     </div>
   </div>
+  <Chart :mandates="GlobalMandates()" :results="PolElec" />
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { Election, MaxOf } from '@/data/election'
-import { Europarty } from '@/data/europarty'
-import { map } from '@/data/map'
-import { regions, Results } from '@/data/region'
+import Chart from '@/components/Chart.vue'
 import Party from '@/components/Party.vue'
+import '@/data/static/results'
+
+import { Election, MaxOf, SumMandates } from '@/data/scripts/election'
+import { Europarty } from '@/data/scripts/europarty'
+import { regions, Results } from '@/data/scripts/region'
+import { map } from '@/data/scripts/map'
 
 export default defineComponent({
   data() {
@@ -83,12 +88,15 @@ export default defineComponent({
       Election,
       currentParty: Results(regions).scores[0][0],
       partymode: false,
+      debug: false,
     }
   },
   components: {
     Party,
+    Chart,
   },
   methods: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     singleparty(europarty: any) {
       return europarty instanceof Europarty
     },
@@ -109,6 +117,24 @@ export default defineComponent({
       else return this.regions.find((r) => r.id == this.currentRegion)!.election
     },
     MaxOf,
+    SumMandates,
+    GlobalMandates() {
+      const suma = SumMandates(this.regions)
+      const sortedmandates = []
+
+      for (let i = 0; i < this.PolElec.scores.length; i++) {
+        const name = this.PolElec.scores[i][0].name
+        sortedmandates[i] = suma[name]
+      }
+      return sortedmandates
+    },
+    GetMandates() {
+      if (this.currentRegion == 'PL0') return this.GlobalMandates()
+      else return this.regions.find((r) => r.id == this.currentRegion)!.Dhondt()
+    },
+  },
+  mounted() {
+    document.title = 'PoliStats'
   },
 })
 </script>
@@ -121,16 +147,12 @@ export default defineComponent({
   flex-wrap: wrap;
 }
 
-svg {
+.map svg {
   fill: gray;
   @media (max-width: 800px) {
     width: 300px;
     height: auto;
   }
-}
-
-#PL17 {
-  fill: #58c9de;
 }
 
 path {

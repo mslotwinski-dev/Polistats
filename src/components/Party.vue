@@ -12,6 +12,7 @@
           <div class="description" v-html="party.description" />
         </div>
       </div>
+
       <!-- <div
             class="europarty"
             v-if="singleparty(party.europarty)"
@@ -29,7 +30,7 @@
             </span>
           </div> -->
     </div>
-    <Score :w="w" :color="party.color" :score="score" />
+    <Score :w="w" :color="party.color" :score="score" :mandates="mandates" />
   </div>
 </template>
 
@@ -42,6 +43,7 @@ export default defineComponent({
     party: Object,
     w: Number,
     score: Number,
+    mandates: Number,
   },
   components: {
     Score,
